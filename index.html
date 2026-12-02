@@ -200,6 +200,9 @@ td.n,th.n{text-align:right;font-family:var(--f-mono);white-space:nowrap}
 .rt-sg{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:320px;overflow:auto}.rt-sg:empty{display:none}
 .rt-sg button{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:7px 10px;cursor:pointer;font-size:14px}.rt-sg button:hover,.rt-sg button.on{background:var(--sel,rgba(0,0,0,.05))}
 .rt-sg img,.rt-sg .evi{width:28px;height:28px;border-radius:6px}.rt-sg small{color:var(--muted);margin-left:auto;font-size:12px}
+.rt-mode{margin:10px 0 2px}.rt-cf{margin:0 0 8px}.rt-cfr{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.rt-cfr select{padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}.chk.sm{padding:6px 10px;font-size:13.5px}
+.rt-view-cond .rt-sw,.rt-view-cond .rt-ctl>.rt-f:last-child{display:none}.rt-view-cond .rt-ctl{grid-template-columns:1fr}
+.rt-list{list-style:none;margin:0;padding:0;max-width:680px;display:grid;gap:6px}.rt-list>li>details>summary{list-style:none;cursor:pointer}.rt-list>li>details>summary::-webkit-details-marker{display:none}.rt-list .rt-node>div{flex:1;min-width:0}.rt-list .rt-node .rt-st{margin-left:auto;font-size:12.5px;color:var(--muted);white-space:nowrap;text-align:right}.rt-list details[open]>summary .rt-node{border-color:var(--accent)}.rt-list .rt-in{padding:10px 0 6px 6px}.rt-list .tag{font-size:11px;padding:0 6px;border-radius:999px;color:#fff;background:var(--pierce);margin-left:4px;font-weight:700}.rt-list .tag.ko{background:#e5484d}
 .rt-ex{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.rt-ex button{cursor:pointer}
 .rt-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 8px}
 .rt-sum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.rt-sum span{font-size:13px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
@@ -424,12 +427,14 @@ button.chip{cursor:pointer;color:var(--accent);font-weight:600;border-color:var(
   <section id="view-rt" class="mu" hidden>
     <div class="ptable">
       <h2>진화 루트 계산기</h2>
-      <p class="note">지금 가진 디지몬과 키우고 싶은 디지몬을 고르면 <b>진화와 퇴화를 조합한 가장 짧은 루트</b>를 찾아 줘요. 단계마다 필요한 조건도 함께 보여 줘요. 사이버 슬루스 진화 트리 기준이에요.</p>
+      <p class="note">지금 가진 디지몬과 키우고 싶은 디지몬을 고르면 <b>진화와 퇴화를 조합한 가장 짧은 루트</b>를 찾아 줘요. 단계마다 필요한 조건도 함께 보여 줘요. 사이버 슬루스 진화 트리 기준이에요. <b>조건으로 찾기</b>를 고르면 출발 디지몬에서 갈 수 있는 특정 세대·종족·속성(관통기·즉사기) 디지몬 목록과 루트를 볼 수 있어요.</p>
+      <div class="rt-tabs rt-mode" role="tablist"><button class="tab" type="button" data-rtm="one" aria-selected="true">🎯 목표 디지몬으로</button><button class="tab" type="button" data-rtm="cond" aria-selected="false">🔎 조건으로 찾기 (세대·종족·속성)</button></div>
       <div class="rt-ctl">
         <div class="rt-f"><span class="rt-l">출발</span><input id="rt-a" type="search" placeholder="지금 디지몬 (예: 아구몬, ㅇㄱㅁ)" autocomplete="off"><div class="rt-sg" id="rt-sa"></div></div>
         <button class="rt-sw" id="rt-sw" type="button" title="출발과 목표 바꾸기" aria-label="출발과 목표 바꾸기">⇄</button>
         <div class="rt-f"><span class="rt-l">목표</span><input id="rt-b" type="search" placeholder="목표 디지몬 (예: 오메가몬)" autocomplete="off"><div class="rt-sg" id="rt-sb"></div></div>
       </div>
+      <div class="rt-cf" id="rt-cf" hidden><span class="rt-l">목표 조건</span><div class="rt-cfr"><select id="rt-cst" aria-label="세대"></select><select id="rt-ctr" aria-label="종족"></select><select id="rt-cat" aria-label="속성"></select><label class="chk sm"><input type="checkbox" id="rt-cp"> 관통기</label><label class="chk sm"><input type="checkbox" id="rt-ck"> 즉사기</label></div></div>
       <label class="chk"><input type="checkbox" id="rt-nodedi"> 퇴화 없이 진화만으로</label>
       <div id="rt-out"></div>
     </div>
@@ -940,7 +945,7 @@ $('#list').addEventListener('click', e => { const r = e.target.closest('.row'); 
 ['#q','#f-attr','#f-tribe','#f-stage','#f-pierce','#f-ko','#f-util','#f-sort'].forEach(id => $(id).addEventListener('input', renderList));
 $('#f-reset').addEventListener('click', () => { $('#q').value=''; ['#f-attr','#f-tribe','#f-stage','#f-util'].forEach(id => $(id).value=''); $('#f-sort').value='no'; ['#f-pierce','#f-ko'].forEach(id => $(id).checked=false); renderList(); const l=$('#list'); if(l) l.scrollTop=0; gc('필터/초기화'); });
 // ===== 진화 루트 계산기 =====
-var RT = { a: '', b: '', k: 0 };
+var RT = { a: '', b: '', k: 0, m: 'one', c: {} };
 const RTN = ALL.filter(x => !x.ph && x.name !== '???');
 const rtIcon = (n, w) => { const x = BYNAME[n]; return x && x.icon ? `<img src="${x.icon}" alt="" width="${w}" height="${w}" loading="lazy">` : '<span class="evi ph"></span>'; };
 // 간선: 진화(next) · 모드 체인지 · 퇴화(pre)
@@ -978,7 +983,7 @@ function rtFind(a, b, noDedi){
   for (const p of paths) { if (pick.length >= 3) break; if (!pick.some(q => key(q) === key(p))) pick.push(p); }
   return pick;
 }
-function rtHash(){ return '#route' + (RT.a && RT.b ? '/' + encodeURIComponent(RT.a) + '/' + encodeURIComponent(RT.b) : ''); }
+function rtHash(){ if (RT.m === 'cond') { const C = RT.c; return '#route/' + encodeURIComponent(RT.a || '') + '/' + encodeURIComponent('@' + [C.st, C.tr, C.at, C.p ? 1 : '', C.k ? 1 : ''].map(v => v || '').join(',')); } return '#route' + (RT.a && RT.b ? '/' + encodeURIComponent(RT.a) + '/' + encodeURIComponent(RT.b) : ''); }
 function rtNode(n, end){ const x = BYNAME[n] || {}; return `<li class="rt-node${end ? ' end' : ''}">${rtIcon(n, 44)}<div><button class="evn" data-rtgo="${esc(n)}">${esc(n)}</button><div class="why">${esc(x.stage || '')} · ${esc(x.tribe || '')} · ${esc(x.attr || '')}</div></div></li>`; }
 const RTST = [[/최대 HP가 (\d+)/,'hp','HP'],[/최대 SP가 (\d+)/,'sp','SP'],[/공격력이 (\d+)/,'atk','공격'],[/방어력이 (\d+)/,'def_','방어'],[/지력이 (\d+)/,'int','지력'],[/민첩이 (\d+)/,'spd','민첩']];
 // Lv.99 기본 스탯으로 이 조건을 넘는지
@@ -1001,6 +1006,7 @@ function rtEdge(s){
 }
 function rtRender(){
   const o = $('#rt-out'); if (!o) return;
+  if (RT.m === 'cond') return rtCondRender();
   const ex = [['코로몬','오메가몬'],['아구몬','알파몬'],['길몬','듀크몬'],['파피몬','메탈가루몬'],['테리어몬','세인트가르고몬']].filter(p => BYNAME[p[0]] && BYNAME[p[1]]);
   const exH = `<div class="rt-ex"><span class="why" style="align-self:center">예시</span>${ex.map(p => `<button class="chip" data-rtex="${esc(p[0])}|${esc(p[1])}">${esc(p[0])} → ${esc(p[1])}</button>`).join('')}</div>`;
   if (!RT.a || !RT.b) { o.innerHTML = exH + `<p class="why">출발과 목표를 모두 고르면 루트가 나와요. 이름 일부나 초성으로도 찾을 수 있어요.</p>`; return; }
@@ -1021,6 +1027,30 @@ function rtRender(){
   o.innerHTML = tabs + sum + `<ol class="rt-path">${li}</ol>
     <p class="why" style="margin-top:12px">💡 사이버 슬루스에서는 진화·퇴화할 때마다 레벨이 1로 돌아가고 <b>재능(ABI)</b>이 올라요. 재능 조건이 높은 단계가 있으면 그 전에 진화·퇴화를 반복해 재능을 미리 올려 두세요. 단계 수가 같으면 특수 조건·퇴화·특훈이 적고 재능·레벨 조건이 낮은 루트를 먼저 보여 줘요.</p>`;
 }
+function rtPathHTML(a, p){
+  const up = p.filter(s => s.k === 'up').length, dn = p.filter(s => s.k === 'dn').length, md = p.filter(s => s.k === 'md').length;
+  const abi = Math.max(0, ...p.map(s => abiOf(s.c))), lv = Math.max(0, ...p.map(s => lvOf(s.c)));
+  const hot = p.some(s => (s.c || []).some(hotC)), trn = p.filter(s => rtShort(s).length).length;
+  let li = rtNode(a); p.forEach((s, i) => { li += rtEdge(s) + rtNode(s.to, i === p.length - 1); });
+  return `<div class="rt-sum"><span>총 <b>${p.length}</b>단계</span><span>진화 ${up}회</span>${dn ? `<span>퇴화 ${dn}회</span>` : ''}${md ? `<span>모드 체인지 ${md}회</span>` : ''}${lv ? `<span>최고 레벨 조건 Lv.${lv}</span>` : ''}${abi ? `<span>최고 재능 조건 ${abi}</span>` : ''}${trn ? `<span class="hot">💪 특훈 필요 ${trn}단계</span>` : ''}${hot ? '<span class="hot">⚠️ 특수 조건 있음</span>' : ''}</div><ol class="rt-path">${li}</ol>`;
+}
+// 조건으로 찾기: 출발 디지몬에서 갈 수 있는 (세대·종족·속성) 디지몬 목록
+function rtReach(a, noDedi){
+  const dist = { [a]: 0 }; let fr = [a];
+  while (fr.length){ const nf = []; fr.forEach(n => (RTE[n] || []).forEach(e => { if (noDedi && e.k === 'dn') return; if (!(e.to in dist)) { dist[e.to] = dist[n] + 1; nf.push(e.to); } })); fr = nf; }
+  return dist;
+}
+function rtCondRender(){
+  const o = $('#rt-out'); const C = RT.c;
+  if (!RT.a) { o.innerHTML = `<p class="why">출발 디지몬을 고르고 목표 조건(세대·종족·속성 등)을 정하면, 그 디지몬에서 갈 수 있는 디지몬 목록과 루트가 나와요.</p><div class="rt-ex"><span class="why" style="align-self:center">예시</span><button class="chip" data-rtcx="톱니몬|궁극체|바이러스">톱니몬 → 궁극체 바이러스</button><button class="chip" data-rtcx="아구몬|궁극체|백신||1">아구몬 → 관통기 궁극체 백신</button></div>`; return; }
+  if (!C.st && !C.tr && !C.at && !C.p && !C.k) { o.innerHTML = '<p class="why">목표 조건을 하나 이상 골라 주세요. 예: 궁극체 + 바이러스</p>'; return; }
+  const noD = $('#rt-nodedi').checked, dist = rtReach(RT.a, noD);
+  const hit = RTN.filter(x => x.name !== RT.a && x.name in dist && (!C.st || x.stage === C.st) && (!C.tr || x.tribe === C.tr) && (!C.at || x.attr === C.at) && (!C.p || hasP(x)) && (!C.k || hasK(x)))
+    .sort((x, y) => dist[x.name] - dist[y.name] || (x.no || 999) - (y.no || 999));
+  const lab = [C.st, C.tr, C.at, C.p ? '관통기' : '', C.k ? '즉사기' : ''].filter(Boolean).join(' · ');
+  if (!hit.length) { o.innerHTML = `<p class="note">${esc(RT.a)}에서 ${noD ? '<b>진화만으로</b> ' : ''}갈 수 있는 ‘${esc(lab)}’ 디지몬이 없어요.${noD ? ' 체크를 풀면 퇴화를 섞은 루트까지 찾아 드려요.' : ''}</p>`; return; }
+  o.innerHTML = `<p class="why" style="margin:6px 0 10px">${esc(RT.a)}에서 ${noD ? '<b>진화만으로</b>' : '진화·퇴화로'} 갈 수 있는 <b>${esc(lab)}</b> 디지몬 <b>${hit.length}</b>마리 · 가까운 순이에요. 누르면 루트가 펼쳐져요.</p><ul class="rt-list">${hit.map(x => `<li><details data-rtcn="${esc(x.name)}"><summary><div class="rt-node">${rtIcon(x.name, 44)}<div><b>${esc(x.name)}</b>${hasP(x) ? '<span class="tag">관통</span>' : ''}${hasK(x) ? '<span class="tag ko">즉사</span>' : ''}<div class="why">${esc(x.stage)} · ${esc(x.tribe)} · ${esc(x.attr)}</div></div><span class="rt-st">${dist[x.name]}단계</span></div></summary><div class="rt-in"></div></details></li>`).join('')}</ul>`;
+}
 function rtSuggest(inp, box, key){
   const q = norm(inp.value.trim()); RT.sg = -1;
   if (!q) { box.innerHTML = ''; return; }
@@ -1035,7 +1065,7 @@ function rtSet(key, n){
   RT[key] = n; RT.k = 0; $('#rt-' + key).value = n; $('#rt-s' + key).innerHTML = '';
   if (key === 'a' && !RT.b) $('#rt-b').focus();
   try { history.replaceState(null, '', rtHash()); } catch(e){}
-  if (RT.a && RT.b) gc('루트/검색', RT.a + '→' + RT.b);
+  if (RT.m !== 'cond' && RT.a && RT.b) gc('루트/검색', RT.a + '→' + RT.b);
   rtRender();
 }
 ['a', 'b'].forEach(key => {
@@ -1054,8 +1084,23 @@ $('#rt-out').addEventListener('click', e => {
   const k = e.target.closest('[data-rtk]'); if (k) { RT.k = +k.dataset.rtk; rtRender(); return; }
   const x = e.target.closest('[data-rtex]'); if (x) { const [a, b] = x.dataset.rtex.split('|'); RT.a = a; $('#rt-a').value = a; rtSet('b', b); }
 });
+['#rt-cst','#rt-ctr','#rt-cat'].forEach((id, i) => { const src = ['#f-stage','#f-tribe','#f-attr'][i]; $(id).innerHTML = $(src).innerHTML.replace(/>(세대|종족|속성) 전체</, '>$1 전체<'); });
+function rtCondUI(){ $('#rt-cst').value = RT.c.st || ''; $('#rt-ctr').value = RT.c.tr || ''; $('#rt-cat').value = RT.c.at || ''; $('#rt-cp').checked = !!RT.c.p; $('#rt-ck').checked = !!RT.c.k; }
+let rtCondFirst = true;
+function rtMode(m){
+  RT.m = m; $('#view-rt').classList.toggle('rt-view-cond', m === 'cond'); $('#rt-cf').hidden = m !== 'cond';
+  document.querySelectorAll('[data-rtm]').forEach(b => b.setAttribute('aria-selected', b.dataset.rtm === m));
+  if (m === 'cond' && rtCondFirst) { rtCondFirst = false; $('#rt-nodedi').checked = true; }
+}
+document.querySelectorAll('[data-rtm]').forEach(b => b.onclick = () => { rtMode(b.dataset.rtm); try { history.replaceState(null, '', rtHash()); } catch(e){} rtRender(); gc('루트/모드/' + b.dataset.rtm); });
+['#rt-cst','#rt-ctr','#rt-cat','#rt-cp','#rt-ck'].forEach(id => $(id).addEventListener('input', () => { RT.c = { st: $('#rt-cst').value, tr: $('#rt-ctr').value, at: $('#rt-cat').value, p: $('#rt-cp').checked, k: $('#rt-ck').checked }; try { history.replaceState(null, '', rtHash()); } catch(e){} rtRender(); if (RT.a) gc('루트/조건검색', RT.a + '→' + [RT.c.st, RT.c.tr, RT.c.at, RT.c.p ? '관통' : '', RT.c.k ? '즉사' : ''].filter(Boolean).join('·')); }));
+$('#rt-out').addEventListener('toggle', e => { const d = e.target; if (!d.open || !d.dataset || !d.dataset.rtcn) return; const box = d.querySelector('.rt-in'); if (box.dataset.done) return; const r = rtFind(RT.a, d.dataset.rtcn, $('#rt-nodedi').checked); box.dataset.done = 1; box.innerHTML = r && r.length ? rtPathHTML(RT.a, r[0]) + `<button class="rt-go" data-rtone="${esc(d.dataset.rtcn)}">다른 루트도 보기 →</button>` : '<p class="why">루트를 찾지 못했어요.</p>'; }, true);
+$('#rt-out').addEventListener('click', e => {
+  const x = e.target.closest('[data-rtcx]'); if (x) { const v = x.dataset.rtcx.split('|'); RT.c = { st: v[1] || '', tr: v[2] || '', at: v[3] || '', p: !!v[4], k: !!v[5] }; rtCondUI(); RT.a = v[0]; $('#rt-a').value = v[0]; try { history.replaceState(null, '', rtHash()); } catch(e){} rtRender(); return; }
+  const g = e.target.closest('[data-rtone]'); if (g) { rtMode('one'); RT.b = ''; rtSet('b', g.dataset.rtone); window.scrollTo(0, 0); }
+});
 $('#tab-rt').onclick = () => { setTab('rt'); gc('탭/진화 루트'); };
-function rtFromHash(){ if (!/^#route/.test(location.hash)) return false; const m = location.hash.split('/').slice(1).map(v => { try { return decodeURIComponent(v); } catch(e){ return ''; } }); if (BYNAME[m[0]]) { RT.a = m[0]; $('#rt-a').value = m[0]; } if (BYNAME[m[1]]) { RT.b = m[1]; $('#rt-b').value = m[1]; } RT.k = 0; return true; }
+function rtFromHash(){ if (!/^#route/.test(location.hash)) return false; const m = location.hash.split('/').slice(1).map(v => { try { return decodeURIComponent(v); } catch(e){ return ''; } }); if (BYNAME[m[0]]) { RT.a = m[0]; $('#rt-a').value = m[0]; } if (BYNAME[m[1]]) { RT.b = m[1]; $('#rt-b').value = m[1]; rtMode('one'); } else if ((m[1] || '')[0] === '@') { const v = m[1].slice(1).split(','); RT.c = { st: v[0] || '', tr: v[1] || '', at: v[2] || '', p: !!v[3], k: !!v[4] }; rtCondUI(); rtMode('cond'); } RT.k = 0; return true; }
 if (rtFromHash()) setTimeout(() => setTab('rt'), 0);
 window.addEventListener('hashchange', () => { if (rtFromHash()) { setTab('rt'); window.scrollTo(0, 0); } });
 (function(){ const b = $('#f-toggle'), f = $('#filters');
@@ -1246,6 +1291,7 @@ window.addEventListener('popstate', () => {
     '소비 아이템':'Consumables','장비품':'Equipment','팜 굿즈':'Farm Goods','판매처 전체':'All shops','상성':'Matchups','완료':'Done','상위':'Top','기본':'Base','부족':'Short',
   });
   const PHRASES = [
+    ['조건으로 찾기 (세대·종족·속성)','Find by filter (stage · type · element)'],['목표 디지몬으로','To a goal Digimon'],['목표 조건','Goal filter'],['누르면 루트가 펼쳐져요.','Tap to show the route.'],['다른 루트도 보기','More routes'],
     ['해커스 메모리에 등장하는 디지몬이라 게임 도감에서는 아이콘이 ?로 표시돼요.',"This Digimon appears in Hacker's Memory, so the in-game field guide shows its icon as ?."],
     ['디지몬 스토리 사이버 슬루스 도감','Digimon Story Cyber Sleuth Dex'],['디지몬 스토리 사이버 슬루스','Digimon Story Cyber Sleuth'],['사이버 슬루스','Cyber Sleuth'],
     ['디지몬·필살기·SS·진화 전 디지몬 검색 (초성 가능)','Search Digimon, moves, support skills…'],
