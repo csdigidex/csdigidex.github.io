@@ -348,3 +348,5 @@ button.chip{cursor:pointer;color:var(--accent);font-weight:600;border-color:var(
 .sp .faq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:14px 0}.sp .faq h2{font-size:18px;margin:0 0 6px}.sp .faq h3{font-size:15px;margin:12px 0 2px}.sp .faq p{margin:2px 0}
 .sp footer{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.6}
 @media (max-width:760px){.file.sfile{padding:16px!important}}
+.tag.rec{background:#fff4d6;color:#8a5a00;border-color:#f0c24b}
+.recnote{margin:6px 0 0;font-size:13px;color:var(--muted)}.recnote .tag{margin-right:6px}
